@@ -1,0 +1,16 @@
+{
+  "classes": [
+    "Decrease",
+    "Increase",
+    "Maintain"
+  ],
+  "features": [
+    "accuracy",
+    "path_deviation",
+    "completion_time",
+    "smoothness",
+    "pauses",
+    "consecutive_success",
+    "current_difficulty"
+  ]
+}

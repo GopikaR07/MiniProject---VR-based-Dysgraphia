@@ -1,0 +1,29 @@
+{
+  "classes": [
+    "Average",
+    "Good",
+    "Poor"
+  ],
+  "features": [
+    "writing_time_sec",
+    "avg_speed",
+    "max_speed",
+    "speed_variance",
+    "stroke_length",
+    "pen_lifts",
+    "stops",
+    "pause_duration_sec",
+    "direction_changes",
+    "smoothness",
+    "curvature",
+    "stroke_count",
+    "bounding_box_width",
+    "bounding_box_height",
+    "aspect_ratio",
+    "template_similarity",
+    "jerk",
+    "acceleration",
+    "trace_accuracy",
+    "path_deviation"
+  ]
+}
