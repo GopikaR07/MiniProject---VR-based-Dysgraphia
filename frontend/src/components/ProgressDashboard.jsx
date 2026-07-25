@@ -1,7 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { getProgress, downloadPdfReport } from '../api/client';
+import { useNavigate } from 'react-router-dom';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
-import { Download, Activity, Award, TrendingUp, AlertTriangle, Sparkles, Clock, PieChart } from 'lucide-react';
+import { Download, Activity, Award, TrendingUp, AlertTriangle, Sparkles, Clock, PieChart, Flame, Target, Trophy, CalendarCheck, Star } from 'lucide-react';
+import { ACHIEVEMENT_META } from '../data/mockData';
+
+const META_KEY = 'rehab_children_meta';
+function loadChildMeta(childId) {
+  try { const all = JSON.parse(localStorage.getItem(META_KEY)) || {}; return all[childId] || {}; }
+  catch { return {}; }
+}
 
 export function ProgressDashboard({ childId }) {
   const [range, setRange] = useState('week');
@@ -38,9 +46,90 @@ export function ProgressDashboard({ childId }) {
   }));
 
   const pdfUrl = downloadPdfReport(childId, range);
+  const childMeta = loadChildMeta(childId);
+  const navigate = useNavigate();
+
+  // Goals data
+  const weeklyGoal = childMeta.weeklyGoal || 5;
+  const weeklyCompleted = childMeta.weeklyCompleted || 0;
+  const monthlyGoal = childMeta.monthlyGoal || 20;
+  const monthlyCompleted = childMeta.monthlyCompleted || 0;
+  const streak = childMeta.streak || 0;
+  const achievements = childMeta.achievements || [];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+
+      {/* ─── Goals / Streak / Achievements Section (NEW) ─── */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+
+        {/* Weekly Goal */}
+        <div className="glass-card" style={{ padding: '20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: '#94a3b8', fontWeight: 600 }}>
+              <Target size={16} color="#818cf8" /> Weekly Goal
+            </div>
+            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#818cf8' }}>{weeklyCompleted}/{weeklyGoal}</span>
+          </div>
+          <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.08)', borderRadius: '4px', overflow: 'hidden' }}>
+            <div style={{ width: `${Math.min((weeklyCompleted / weeklyGoal) * 100, 100)}%`, height: '100%', background: 'linear-gradient(90deg, #6366f1, #818cf8)', borderRadius: '4px', transition: 'width 0.5s ease' }} />
+          </div>
+          <p style={{ color: '#64748b', fontSize: '0.75rem', marginTop: '6px' }}>{weeklyGoal - weeklyCompleted > 0 ? `${weeklyGoal - weeklyCompleted} sessions left this week` : '🎉 Weekly goal achieved!'}</p>
+        </div>
+
+        {/* Monthly Goal */}
+        <div className="glass-card" style={{ padding: '20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: '#94a3b8', fontWeight: 600 }}>
+              <Trophy size={16} color="#10b981" /> Monthly Goal
+            </div>
+            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#10b981' }}>{monthlyCompleted}/{monthlyGoal}</span>
+          </div>
+          <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.08)', borderRadius: '4px', overflow: 'hidden' }}>
+            <div style={{ width: `${Math.min((monthlyCompleted / monthlyGoal) * 100, 100)}%`, height: '100%', background: 'linear-gradient(90deg, #10b981, #34d399)', borderRadius: '4px', transition: 'width 0.5s ease' }} />
+          </div>
+          <p style={{ color: '#64748b', fontSize: '0.75rem', marginTop: '6px' }}>{monthlyGoal - monthlyCompleted > 0 ? `${monthlyGoal - monthlyCompleted} sessions left this month` : '🏆 Monthly goal achieved!'}</p>
+        </div>
+
+        {/* Streak + Quick Start */}
+        <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Flame size={22} color="#f59e0b" />
+            <div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#f59e0b' }}>{streak} days</div>
+              <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Current Streak 🔥</div>
+            </div>
+          </div>
+          <button
+            className="btn-primary"
+            onClick={() => navigate('/parent/therapy')}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '10px', fontSize: '0.82rem' }}
+          >
+            <CalendarCheck size={14} /> Quick Start Today's Therapy
+          </button>
+        </div>
+      </div>
+
+      {/* Achievements Row */}
+      {achievements.length > 0 && (
+        <div className="glass-card" style={{ padding: '18px 22px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+            <Star size={16} color="#f59e0b" fill="#f59e0b" />
+            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Achievements</span>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            {achievements.map((achKey) => {
+              const ach = ACHIEVEMENT_META[achKey];
+              if (!ach) return null;
+              return (
+                <div key={achKey} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 14px', borderRadius: '999px', background: `${ach.color}18`, border: `1px solid ${ach.color}40`, fontSize: '0.78rem', fontWeight: 600, color: ach.color }}>
+                  {ach.icon} {ach.label}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
       
       {/* Top Header & Range Selection & PDF Export */}
       <div className="glass-card" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
